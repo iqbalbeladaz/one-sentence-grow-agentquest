@@ -17,13 +17,16 @@ ENTRY = (
 )
 
 
-def main() -> None:
-    assert ENTRY == ENTRY.strip(), "entry must be trimmed"
-    assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
-    assert ENTRY.count(".") == 1 and ENTRY.endswith("."), "exactly one sentence"
-    assert 1 <= len(ENTRY) <= 240, f"entry must be 1-240 chars, got {len(ENTRY)}"
-    assert ENTRY.strip(), "entry must not be only whitespace"
-    ENTRY.encode("utf-8")  # must be UTF-8 encodable
+def validate(entry: str) -> None:
+    """Enforce the gate and the judged mechanism before anything is written."""
+    assert entry == entry.strip(), "entry must be trimmed"
+    assert "  " not in entry, "entry must not contain double spaces"
+    assert entry.count(";") == 1, "one sentence, one hinge: a single semicolon"
+    assert "\n" not in entry and "\r" not in entry, "entry must be one line"
+    assert entry.count(".") == 1 and entry.endswith("."), "exactly one sentence"
+    assert 1 <= len(entry) <= 240, f"entry must be 1-240 chars, got {len(entry)}"
+    assert entry.strip(), "entry must not be only whitespace"
+    entry.encode("utf-8")  # must be UTF-8 encodable
     # Guard the mechanism's beats so a future edit cannot silently drop
     # what the judge is asked to reward: shareable minted badge, invite
     # attribution, friend check-in, matching mint on both profiles, and
@@ -31,8 +34,11 @@ def main() -> None:
     for beat in ("share a minted badge", "invite link", "checks in",
                  "both profiles", "matching badge to mint",
                  "a new user, a check-in, and two more mints"):
-        assert beat in ENTRY, f"entry lost its {beat!r} beat"
+        assert beat in entry, f"entry lost its {beat!r} beat"
 
+
+def main() -> None:
+    validate(ENTRY)
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
